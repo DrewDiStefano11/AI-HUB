@@ -1,0 +1,49 @@
+{
+  "taskId": "000",
+  "title": "Repository audit and organization",
+  "status": "READY_FOR_REVIEW",
+  "branch": "work",
+  "headSha": null,
+  "pullRequest": {
+    "number": null,
+    "url": null,
+    "state": "pending"
+  },
+  "masterImage": {
+    "path": "assets/base/office-master.png",
+    "width": 8192,
+    "height": 5460,
+    "byteSize": 50161177,
+    "sha256": "aa0ff821d5530e8ee1be3c1de733d0bff4bb74767a0ba27e48a141abf784d026",
+    "integrity": "PASS"
+  },
+  "markups": {
+    "directory": "assets/markups/pdf",
+    "count": 9,
+    "integrity": "PASS",
+    "alignmentStatus": "REQUIRES_MANUAL_REVIEW"
+  },
+  "sprites": {
+    "directory": "assets/sprites/source",
+    "count": 17,
+    "status": "UNVALIDATED_SOURCE"
+  },
+  "references": {
+    "directory": "assets/references",
+    "count": 2,
+    "status": "REFERENCE"
+  },
+  "documentation": {
+    "legend": "docs/AI_HUB_MARKUP_LEGEND.md",
+    "interactions": "docs/INTERACTIONS.md",
+    "animations": "docs/ANIMATION_MANIFEST.md",
+    "doorAccess": "docs/DOOR_ACCESS.csv",
+    "projectOverview": "docs/PROJECT_OVERVIEW.md",
+    "inventory": "docs/REPOSITORY_INVENTORY.md",
+    "alignmentReport": "docs/MARKUP_ALIGNMENT_REPORT.md",
+    "plan": ".agent/plans/000-repository-audit.md"
+  },
+  "manualReviewCount": 6,
+  "blockers": [],
+  "nextRecommendedTask": "Phase 001 \u2014 Static Office Viewer and Coordinate Foundation"
+}
