@@ -6,15 +6,29 @@ These markup files define the geometry, navigation, interaction points, workstat
 
 The finished application must use the clean, unmarked office image as the visible background. All markup colors, dots, outlines, labels, and scribbles are reference data only and must not appear in the final interface.
 
-## 2. Shared Coordinate System
+## 2. Master World and Markup Coordinates
 
-- Every markup PDF uses the same `4608 x 3072` coordinate canvas.
-- The top-left corner is coordinate `(0, 0)`.
-- X increases from left to right.
-- Y increases from top to bottom.
-- Do not independently crop, stretch, rotate, or resize individual markup layers.
-- Any runtime scaling must preserve the original aspect ratio.
-- Store geometry in original-image coordinates, then transform it for the displayed viewport.
+The clean master at `assets/base/office-master.png` is the authoritative runtime world: width `8192`, height `5460`, origin at top-left, X increasing rightward, and Y increasing downward. All final rooms, navigation and collision polygons, doors, thresholds, anchors, effects, agent positions, paths, camera targets, and occlusion data must use this world coordinate system.
+
+The PDF markups under `assets/markups/pdf/` are lower-resolution, resolution-independent source documents. A PDF has page dimensions, not one inherent raster pixel resolution. Each page must be inspected independently and record its page size, chosen inspection raster dimensions, visible office-content rectangle, crop, orientation, rotation, aspect ratio, transform, and alignment status.
+
+When the full office fills an aligned raster with matching crop and orientation, mapping may use:
+
+```text
+worldX = markupX * (8192 / markupWidth)
+worldY = markupY * (5460 / markupHeight)
+```
+
+When margins exist, use the measured content rectangle:
+
+```text
+worldX = (markupX - contentLeft) * (8192 / contentWidth)
+worldY = (markupY - contentTop) * (5460 / contentHeight)
+```
+
+Here `markupX`/`markupY` are selected inspection-raster coordinates; `contentLeft`/`contentTop` locate the office within that raster; `contentWidth`/`contentHeight` measure it; and `worldX`/`worldY` are master-world coordinates. Never silently use page bounds when content occupies only part of a page, or stretch axes independently to force alignment.
+
+Validate transforms at landmarks distributed across the image: outer corners, Central Nexus, elevator, stairs, hallway intersections, robot tubes, distinctive rooms, and furniture clusters. One matching corner is insufficient. Drift, asymmetric margins, crop, rotation, or differing X/Y alignment requires documentation and manual review before extraction. See [the alignment report](MARKUP_ALIGNMENT_REPORT.md).
 
 ## 3. General Interpretation Rules
 
@@ -303,9 +317,9 @@ The implementation should produce structured data similar to:
 
 ```json
 {
-  "canvas": {
-    "width": 4608,
-    "height": 3072,
+  "world": {
+    "width": 8192,
+    "height": 5460,
     "origin": "top-left"
   },
   "rooms": [],
@@ -354,7 +368,7 @@ Before polishing the office, implement a developer overlay with toggles for:
 
 Validation requirements:
 
-- Every layer aligns with the clean `4608 x 3072` background.
+- Every layer aligns with the clean `8192 x 5460` master world.
 - No agent can walk through a wall, object, or closed door.
 - Every door threshold connects the correct spaces.
 - Every permanent workstation anchor is reachable.
@@ -372,3 +386,9 @@ The clean office image is the source of truth for appearance.
 The markup PDFs are the source of truth for intended meaning, approximate boundaries, IDs, colors, and behaviors.
 
 When a hand-drawn mark is slightly misaligned, preserve the intended marked object or zone while refining its final geometry to match the clean artwork.
+
+## 10. Reference-only artwork and extraction confidence
+
+Markup colors, dots, labels, scribbles, and outlines are reference information and may appear only in development overlays, audit/alignment views, extraction tools, debugging modes, and review artifacts. They must never be composited into the master or shown in the normal production view.
+
+Future extraction records should include `sourceFile`, `sourcePage`, `sourceCoordinateSystem`, `sourceBounds`, `worldBounds`, `confidence`, `manualReviewRequired`, and `notes`. Confidence values are: `confirmed` (direct evidence), `high` (strong support), `medium` (likely but review needed), `low` (ambiguous), and `manual-review-required` (cannot be finalized without review).
